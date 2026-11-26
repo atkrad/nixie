@@ -69,7 +69,7 @@
       # K8S toolset
       kubectx
       kubectl
-      kubernetes-helm
+      unstable.kubernetes-helm
 
       bitwarden-cli
       showtime
