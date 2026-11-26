@@ -1,6 +1,6 @@
 --- a/src/libgpaste/gpaste/gpaste-settings.c
 +++ b/src/libgpaste/gpaste/gpaste-settings.c
-@@ -1071,7 +1071,12 @@
+@@ -1141,7 +1141,12 @@
          return g_settings_new_with_backend (G_PASTE_SETTINGS_NAME, backend);
      }
      else

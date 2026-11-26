@@ -1,0 +1,14 @@
+--- a/tests/clipboard/test-clipboard.c
++++ b/tests/clipboard/test-clipboard.c
+@@ -10,9 +10,9 @@
+-    g_autoptr (GdkContentFormatsBuilder) builder = gdk_content_formats_builder_new ();
++    GdkContentFormatsBuilder *builder = gdk_content_formats_builder_new ();
+     va_list types;
+
+     va_start (types, images_support);
+     for (GType type = va_arg (types, GType); type != G_TYPE_INVALID; type = va_arg (types, GType))
+         gdk_content_formats_builder_add_gtype (builder, type);
+     va_end (types);
+
+-    g_autoptr (GdkContentFormats) formats = gdk_content_formats_builder_to_formats (builder);
++    g_autoptr (GdkContentFormats) formats = gdk_content_formats_builder_free_to_formats (builder);

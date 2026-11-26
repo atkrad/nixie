@@ -26,11 +26,11 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.code-cursor` to get the new hash.
     code-cursor =
       let
-        version = "3.21.16";
+        version = "3.32.10";
         pname = "cursor";
         appImageSrc = final.fetchurl {
-          url = "https://downloads.cursor.com/production/8ae78e8eee1e63479c7e0504b664bc0a80c6800f/linux/x64/Cursor-${version}-x86_64.AppImage";
-          hash = "sha256-uCsSrs3AK9z/uYyM10LzP3LhdgzD8JD3tKyyQeuqu9A=";
+          url = "https://downloads.cursor.com/production/0d3b96e46ce65af82ed74bc6f14883b33e1a0597/linux/x64/Cursor-${version}-x86_64.AppImage";
+          hash = "sha256-SY0wanivqgcUexiOhs4RqULQmIRxyRTyfMzpKNj7iIo=";
         };
       in
       prev.code-cursor.overrideAttrs (oldAttrs: {
@@ -40,6 +40,15 @@
           src = appImageSrc;
         };
         sourceRoot = "${pname}-${version}-extracted/usr/share/cursor";
+        # 3.32 ships rg under @cursor/ripgrep-linux-x64. nixpkgs still
+        # removes @vscode/ripgrep/bin/rg, which this release no longer has.
+        postPatch =
+          prev.lib.replaceStrings
+            [ "resources/app/node_modules/@vscode/ripgrep/bin/rg" ]
+            [
+              "resources/app/node_modules/@cursor/ripgrep-linux-x64/bin/rg"
+            ]
+            oldAttrs.postPatch;
       });
 
     # To update cursor-cli:
@@ -49,29 +58,29 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.cursor-cli` to get the new hash.
     cursor-cli =
       let
-        version = "0-unstable-2026-09-18";
+        version = "0-unstable-2026-11-22";
         src = final.fetchurl {
-          url = "https://downloads.cursor.com/lab/2026.09.18-9a7762b/linux/x64/agent-cli-package.tar.gz";
-          hash = "sha256-sTCPWi/AVFi52JZnUphrsjqXG7zGfIQsHflMS4Eyutk=";
+          url = "https://downloads.cursor.com/lab/2026.11.22-e9042b2/linux/x64/agent-cli-package.tar.gz";
+          hash = "sha256-dmOxxdG1bgle+OI77zjWbfbP1mXEhzRwIU4OQR8Pl7M=";
         };
       in
       prev.cursor-cli.overrideAttrs (_oldAttrs: {
         inherit version src;
       });
 
-    # Bump GPaste to 50.5 for GNOME 50. nixpkgs' fix-paths.patch still
-    # targets the braced else from 45.x, so use a 50.5-compatible patch.
+    # Bump GPaste to 50.11 for GNOME 50. nixpkgs' fix-paths.patch still
+    # targets the braced else from 45.x, so use a 50.11-compatible patch.
     gpaste = prev.gpaste.overrideAttrs (oldAttrs: rec {
-      version = "50.5";
+      version = "50.11";
       src = final.fetchurl {
         url = "https://www.imagination-land.org/files/gpaste/GPaste-${version}.tar.xz";
-        hash = "sha256-bPOO7JoYhytwkknVB68y7NxCiwL4N9pe7TtxlEE5M+Q=";
+        hash = "sha256-RtFKvSuFBuyWbuPCj+ZadFLCK7LCmgJSQwZnszD2Bwo=";
       };
-      patches = [ ./gpaste-fix-paths.patch ];
-      postPatch = ''
-        substituteInPlace src/libgpaste/gpaste/gpaste-settings.c \
-          --subst-var-by gschemasCompiled ${final.glib.makeSchemaPath (placeholder "out") "gpaste-${version}"}
-      '';
+      # GTK 4.22 has no autoptr for GdkContentFormatsBuilder.
+      patches = [
+        ./gpaste-fix-paths.patch
+        ./gpaste-clipboard-test.patch
+      ];
     });
   };
 
