@@ -26,11 +26,11 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.code-cursor` to get the new hash.
     code-cursor =
       let
-        version = "3.32.10";
+        version = "3.33.7";
         pname = "cursor";
         appImageSrc = final.fetchurl {
-          url = "https://downloads.cursor.com/production/0d3b96e46ce65af82ed74bc6f14883b33e1a0597/linux/x64/Cursor-${version}-x86_64.AppImage";
-          hash = "sha256-SY0wanivqgcUexiOhs4RqULQmIRxyRTyfMzpKNj7iIo=";
+          url = "https://downloads.cursor.com/production/1b891570ede51665b204184a2e0bdb3a5582f4db/linux/x64/Cursor-${version}-x86_64.AppImage";
+          hash = "sha256-kLg8J+S14yI8gXK9AEH3lY6QM+cPy80UFk6eyv8+LJ0=";
         };
       in
       prev.code-cursor.overrideAttrs (oldAttrs: {
@@ -40,7 +40,7 @@
           src = appImageSrc;
         };
         sourceRoot = "${pname}-${version}-extracted/usr/share/cursor";
-        # 3.32 ships rg under @cursor/ripgrep-linux-x64. nixpkgs still
+        # Current builds ship rg under @cursor/ripgrep-linux-x64. nixpkgs still
         # removes @vscode/ripgrep/bin/rg, which this release no longer has.
         postPatch =
           prev.lib.replaceStrings
@@ -58,10 +58,10 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.cursor-cli` to get the new hash.
     cursor-cli =
       let
-        version = "0-unstable-2026-11-22";
+        version = "0-unstable-2026-12-02";
         src = final.fetchurl {
-          url = "https://downloads.cursor.com/lab/2026.11.22-e9042b2/linux/x64/agent-cli-package.tar.gz";
-          hash = "sha256-dmOxxdG1bgle+OI77zjWbfbP1mXEhzRwIU4OQR8Pl7M=";
+          url = "https://downloads.cursor.com/lab/2026.12.02-5c6ebdc/linux/x64/agent-cli-package.tar.gz";
+          hash = "sha256-HIYncdnKjppBxoN/cvRC2CmjiDuXQyEAtGFepEle4KA=";
         };
       in
       prev.cursor-cli.overrideAttrs (_oldAttrs: {
@@ -107,7 +107,7 @@
           };
         });
         replaceDap =
-          deps: builtins.map (dep: if (dep.pname or "") == "nvim-dap" then nvim-dap-fixed else dep) deps;
+          deps: map (dep: if (dep.pname or "") == "nvim-dap" then nvim-dap-fixed else dep) deps;
       in
       {
         vimPlugins = prev'.vimPlugins // {
