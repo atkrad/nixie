@@ -3,11 +3,11 @@
     "delta": {
       "flake": false,
       "locked": {
-        "lastModified": 1796612269,
-        "narHash": "sha256-dYf/EG00mO7G8Yc4YbzWipQPCTCVsXLd9L6P5kYEmKs=",
+        "lastModified": 1796740867,
+        "narHash": "sha256-dLY9JIye5IMYO1AlpF8keKtPTNBQUcnoDbcU77kbYmA=",
         "owner": "dandavison",
         "repo": "delta",
-        "rev": "216fb046c7d5307cb3cae40591ed183b0bc32b87",
+        "rev": "99e86c49d0f76c4e91a37e8c942d88a7c99def0b",
         "type": "github"
       },
       "original": {
