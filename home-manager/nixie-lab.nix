@@ -28,7 +28,10 @@
     ./modules/git
     ./modules/most
     ./modules/eza
+    ./modules/grep
+    ./modules/docker
     ./modules/gpg
+
     ./modules/zoxide
     ./modules/thefuck
     ./modules/atuin

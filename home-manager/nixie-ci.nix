@@ -22,7 +22,10 @@
     ./modules/most
     ./modules/go
     ./modules/eza
+    ./modules/grep
+    ./modules/docker
     ./modules/gpg
+
     ./modules/keybase
     ./modules/zoxide
     ./modules/vscode

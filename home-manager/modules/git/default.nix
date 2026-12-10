@@ -28,6 +28,35 @@
       url = {
         "git@gitlab.ci.fdmg.org:".insteadOf = "https://gitlab.ci.fdmg.org/";
       };
+
+      # Dracula theme for git: https://github.com/dracula/git
+      # Named ANSI slots; terminal Dracula maps them. Delta still owns
+      # diff/log/show/blame styling.
+      color.ui = "auto";
+      color.branch = {
+        current = "cyan bold reverse";
+        local = "white";
+        remote = "cyan";
+      };
+      color.diff = {
+        func = "cyan";
+        whitespace = "magenta reverse";
+        meta = "white";
+        frag = "cyan bold reverse";
+        old = "red";
+        new = "green";
+      };
+      color.grep = {
+        linenumber = "white";
+      };
+      color.status = {
+        added = "green";
+        changed = "yellow";
+        remoteBranch = "cyan bold";
+        unmerged = "magenta bold reverse";
+        untracked = "red";
+        updated = "green bold";
+      };
     };
     signing = {
       signByDefault = true;
