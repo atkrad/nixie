@@ -8,6 +8,8 @@
 {
   programs.fzf = {
     enable = true;
+    # Atuin owns Ctrl-R. An empty command is how fzf yields that binding.
+    historyWidget.command = "";
     defaultOptions = [ ];
     tmux = {
       enableShellIntegration = true;
