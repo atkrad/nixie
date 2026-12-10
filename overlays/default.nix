@@ -26,11 +26,11 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.code-cursor` to get the new hash.
     code-cursor =
       let
-        version = "3.33.7";
+        version = "3.34.8";
         pname = "cursor";
         appImageSrc = final.fetchurl {
-          url = "https://downloads.cursor.com/production/1b891570ede51665b204184a2e0bdb3a5582f4db/linux/x64/Cursor-${version}-x86_64.AppImage";
-          hash = "sha256-kLg8J+S14yI8gXK9AEH3lY6QM+cPy80UFk6eyv8+LJ0=";
+          url = "https://downloads.cursor.com/production/c46d33c724e6701d300a14fedf90b9b3af416377/linux/x64/Cursor-${version}-x86_64.AppImage";
+          hash = "sha256-WaGcZ/6DcXJPlCLOMzCH86TIqYRxcH7dmToC6+JZmKM=";
         };
       in
       prev.code-cursor.overrideAttrs (oldAttrs: {
@@ -40,8 +40,8 @@
           src = appImageSrc;
         };
         sourceRoot = "${pname}-${version}-extracted/usr/share/cursor";
-        # Current builds ship rg under @cursor/ripgrep-linux-x64. nixpkgs still
-        # removes @vscode/ripgrep/bin/rg, which this release no longer has.
+        # This release ships rg under @cursor/ripgrep-linux-x64. nixpkgs removes
+        # the VS Code ripgrep path, which this AppImage does not have.
         postPatch =
           prev.lib.replaceStrings
             [ "resources/app/node_modules/@vscode/ripgrep/bin/rg" ]
@@ -58,28 +58,68 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.cursor-cli` to get the new hash.
     cursor-cli =
       let
-        version = "0-unstable-2026-12-02";
+        version = "0-unstable-2026-12-10";
         src = final.fetchurl {
-          url = "https://downloads.cursor.com/lab/2026.12.02-5c6ebdc/linux/x64/agent-cli-package.tar.gz";
-          hash = "sha256-HIYncdnKjppBxoN/cvRC2CmjiDuXQyEAtGFepEle4KA=";
+          url = "https://downloads.cursor.com/lab/2026.12.10-878bda3/linux/x64/agent-cli-package.tar.gz";
+          hash = "sha256-6CWUSmneD9x2klWm7s1FxZ+AOweQGRE+uMI4S56i+ls=";
         };
       in
       prev.cursor-cli.overrideAttrs (_oldAttrs: {
         inherit version src;
       });
 
-    # Bump GPaste to 50.11 for GNOME 50. nixpkgs' fix-paths.patch still
-    # targets the braced else from 45.x, so use a 50.11-compatible patch.
+    # GNOME 51 needs GPaste 51. nixpkgs still packages 45.5, and its schema
+    # patch targets the old settings file.
     gpaste = prev.gpaste.overrideAttrs (oldAttrs: rec {
-      version = "50.11";
+      version = "51.3";
       src = final.fetchurl {
         url = "https://www.imagination-land.org/files/gpaste/GPaste-${version}.tar.xz";
-        hash = "sha256-RtFKvSuFBuyWbuPCj+ZadFLCK7LCmgJSQwZnszD2Bwo=";
+        hash = "sha256-rHtmsbojSPCfgwPhA+5VvSa9nf9y7YJWTEXd+eGJI+U=";
       };
-      # GTK 4.22 has no autoptr for GdkContentFormatsBuilder.
       patches = [
         ./gpaste-fix-paths.patch
-        ./gpaste-clipboard-test.patch
+      ];
+      postPatch = ''
+        substituteInPlace src/libgpaste/gpaste-3/gpaste-settings.c \
+          --subst-var-by gschemasCompiled ${final.glib.makeSchemaPath (placeholder "out") "gpaste-${version}"}
+      '';
+      # dbus-1's interfaces_dir is an absolute /etc path. Keep the XML in $out.
+      mesonFlags = oldAttrs.mesonFlags ++ [
+        (final.lib.mesonOption "dbus-interfaces-dir" "${placeholder "out"}/share/dbus-1/interfaces")
+      ];
+      nativeBuildInputs = with final; [
+        gobject-introspection
+        meson
+        ninja
+        pkg-config
+        vala
+        desktop-file-utils
+        wrapGAppsHook4
+      ];
+      buildInputs = with final; [
+        glib
+        gtk4
+        gcr_4
+        libadwaita
+        pango
+        # libmutter-51.pc does not propagate these, so meson cannot see them.
+        libx11
+        libxfixes
+        libxi
+        libglvnd
+        wayland
+        gsettings-desktop-schemas
+        at-spi2-core
+        libxkbcommon
+        lcms2
+        graphene
+        pixman
+        mutter
+        libsodium
+        sqlite
+        libsecret
+        libpwquality
+        dbus
       ];
     });
   };
@@ -93,39 +133,7 @@
     };
   };
 
-  # Overlay for unstable packages modifications
-  unstable-modifications = final: prev: {
-    unstable = prev.unstable.extend (
-      final': prev':
-      let
-        nvim-dap-fixed = prev'.vimPlugins.nvim-dap.overrideAttrs (old: {
-          src = prev'.fetchFromGitHub {
-            owner = "mfussenegger";
-            repo = "nvim-dap";
-            rev = "531771530d4f82ad2d21e436e3cc052d68d7aebb";
-            hash = "sha256-pgD51NWFyjK1FrXZ8MFFIM9DX2OBxL7cd7JlST2Twvc=";
-          };
-        });
-        replaceDap =
-          deps: map (dep: if (dep.pname or "") == "nvim-dap" then nvim-dap-fixed else dep) deps;
-      in
-      {
-        vimPlugins = prev'.vimPlugins // {
-          nvim-dap = nvim-dap-fixed;
-          nvim-dap-ui = prev'.vimPlugins.nvim-dap-ui.overrideAttrs (old: {
-            dependencies = replaceDap (old.dependencies or [ ]);
-            passthru = (old.passthru or { }) // {
-              dependencies = replaceDap (old.passthru.dependencies or old.dependencies or [ ]);
-            };
-          });
-          nvim-dap-virtual-text = prev'.vimPlugins.nvim-dap-virtual-text.overrideAttrs (old: {
-            dependencies = replaceDap (old.dependencies or [ ]);
-            passthru = (old.passthru or { }) // {
-              dependencies = replaceDap (old.passthru.dependencies or old.dependencies or [ ]);
-            };
-          });
-        };
-      }
-    );
-  };
+  # Kept so configs can pin unstable packages here. nixpkgs-unstable already
+  # has current nvim-dap, so there is nothing to override.
+  unstable-modifications = _final: _prev: { };
 }
