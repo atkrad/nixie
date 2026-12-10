@@ -3,11 +3,11 @@
     "delta": {
       "flake": false,
       "locked": {
-        "lastModified": 1796740867,
-        "narHash": "sha256-dLY9JIye5IMYO1AlpF8keKtPTNBQUcnoDbcU77kbYmA=",
+        "lastModified": 1796874180,
+        "narHash": "sha256-0IU62g9faQczFv/cYS8gZU8aaQbN6yYzZYTXggBv7QI=",
         "owner": "dandavison",
         "repo": "delta",
-        "rev": "99e86c49d0f76c4e91a37e8c942d88a7c99def0b",
+        "rev": "ea1c37e713d97e2a8f8d45d0b917284864e7a2e5",
         "type": "github"
       },
       "original": {
@@ -134,11 +134,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796585350,
-        "narHash": "sha256-Dk0+iKrFuEIWe8OwbFun2M5pZ5+ddsqcqAa0bO6/alk=",
+        "lastModified": 1796906369,
+        "narHash": "sha256-vEeIESsXzY8A7cbv5ZdZ47ManqEcfrxcX6qUUvoxqQU=",
         "owner": "NixOS",
         "repo": "nixos-hardware",
-        "rev": "14eac95b1e36fede3d2c7e4f4c659b2ceb5307c1",
+        "rev": "0837393fc236f9decb96b58db40e637cef852410",
         "type": "github"
       },
       "original": {
