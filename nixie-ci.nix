@@ -63,7 +63,10 @@
     {
       settings = {
         # Enable flakes and new 'nix' command
-        experimental-features = "nix-command flakes";
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
         # Disable global registry
         flake-registry = "";
         # Workaround for https://github.com/NixOS/nix/issues/9574
@@ -190,7 +193,6 @@
     enable = true;
     alsa.enable = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 
   # Accelerated Video Playback

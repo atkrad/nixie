@@ -8,6 +8,70 @@
   pkgs,
   ...
 }:
+let
+  # GNOME 51's greeter paints #lockDialogGroup from the shell theme.
+  # 282a36 is the Dracula background, in place of the stock #222226.
+  lockDialogGroup = ''
+    #lockDialogGroup {
+      background-color: #282a36; }
+  '';
+  # libXcursor falls back to a theme named "default" when the named theme
+  # is missing from XCURSOR_PATH.
+  defaultCursorTheme = pkgs.writeTextDir "share/icons/default/index.theme" ''
+    [Icon Theme]
+    Name=Default
+    Comment=Greeter fallback
+    Inherits=Dracula-cursors
+  '';
+  gdmCursorPath = lib.makeSearchPath "share/icons" [
+    defaultCursorTheme
+    pkgs.dracula-theme
+    pkgs.adwaita-icon-theme
+  ];
+  gdmShellData = pkgs.runCommand "gdm-gnome-shell-data" { nativeBuildInputs = [ pkgs.glib ]; } ''
+    orig=${pkgs.gnome-shell}/share/gnome-shell
+    work=$TMPDIR/theme
+    mkdir -p "$work"
+    while IFS= read -r res; do
+      rel="''${res#/org/gnome/shell/theme/}"
+      mkdir -p "$work/$(dirname "$rel")"
+      gresource extract "$orig/gnome-shell-theme.gresource" "$res" > "$work/$rel"
+    done < <(gresource list "$orig/gnome-shell-theme.gresource")
+
+    for css in gnome-shell-dark.css gnome-shell-light.css; do
+      substituteInPlace "$work/$css" \
+        --replace-fail '#lockDialogGroup {
+      background-color: #222226; }' '${lockDialogGroup}'
+    done
+    substituteInPlace "$work/gnome-shell-high-contrast.css" \
+      --replace-fail '#lockDialogGroup {
+      background-color: #000000; }' '${lockDialogGroup}'
+
+    {
+      echo '<?xml version="1.0" encoding="UTF-8"?>'
+      echo '<gresources><gresource prefix="/org/gnome/shell/theme">'
+      find "$work" -type f -printf '%P\n' | sort | while IFS= read -r rel; do
+        printf '    <file>%s</file>\n' "$rel"
+      done
+      echo '</gresource></gresources>'
+    } > "$TMPDIR/gnome-shell-theme.gresource.xml"
+    mkdir -p "$out"
+    glib-compile-resources "$TMPDIR/gnome-shell-theme.gresource.xml" \
+      --sourcedir="$work" \
+      --target="$out/gnome-shell-theme.gresource"
+
+    for item in "$orig"/*; do
+      name=$(basename "$item")
+      if [ "$name" = gnome-shell-theme.gresource ]; then
+        continue
+      fi
+      ln -s "$item" "$out/$name"
+    done
+
+    gresource extract "$out/gnome-shell-theme.gresource" \
+      /org/gnome/shell/theme/gnome-shell-dark.css | grep -q '#282a36'
+  '';
+in
 {
   # You can import other NixOS modules here
   imports = [
@@ -63,7 +127,10 @@
     {
       settings = {
         # Enable flakes and new 'nix' command
-        experimental-features = "nix-command flakes";
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
         # Disable global registry
         flake-registry = "";
         # Workaround for https://github.com/NixOS/nix/issues/9574
@@ -167,7 +234,46 @@
   };
 
   services.desktopManager.gnome.enable = true;
-  services.displayManager.gdm.enable = true;
+  # GDM is its own session and does not read Home Manager. extraPackages
+  # puts the theme files on the greeter's data path.
+  services.displayManager.gdm = {
+    enable = true;
+    extraPackages = [
+      pkgs.dracula-theme
+      pkgs.unstable.dracula-icon-theme
+    ];
+  };
+
+  # display-manager.service does not start the greeter. GDM opens a PAM
+  # session that only copies PATH and XDG_DATA_DIRS, so the theme variables
+  # have to be added there or gnome-shell never sees them.
+  security.pam.services.gdm-launch-environment.rules.session.theme-env = {
+    control = "required";
+    modulePath = "${config.security.pam.package}/lib/security/pam_env.so";
+    order = config.security.pam.services.gdm-launch-environment.rules.session.env-greeter.order + 10;
+    settings = {
+      readenv = 0;
+      conffile = pkgs.writeText "gdm-theme-env" ''
+        GNOME_SHELL_DATADIR DEFAULT=${gdmShellData}
+        XCURSOR_PATH        DEFAULT=${gdmCursorPath}
+        XCURSOR_THEME       DEFAULT=Dracula-cursors
+      '';
+    };
+  };
+
+  # mkBefore wins over greeter-dconf-defaults, which is appended later
+  # and would otherwise take the same keys.
+  programs.dconf.profiles.gdm.databases = lib.mkBefore [
+    {
+      settings."org/gnome/desktop/interface" = {
+        color-scheme = "prefer-dark";
+        gtk-theme = "Dracula";
+        icon-theme = "Dracula";
+        cursor-theme = "Dracula-cursors";
+        accent-color = "purple";
+      };
+    }
+  ];
 
   # Enable fingerprint
   services.fprintd.enable = false;
@@ -206,7 +312,6 @@
     enable = true;
     alsa.enable = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 
   # Accelerated Video Playback
@@ -289,7 +394,6 @@
       baobab
       epiphany
       gnome-tour
-      gnome-photos
       gnome-connections
       totem
       geary

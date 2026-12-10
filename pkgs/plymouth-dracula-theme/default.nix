@@ -5,12 +5,12 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "plymouth-dracula-theme";
-  version = "0-unstable-2023-04-01";
+  version = "0-unstable-2021-01-14";
 
   src = fetchFromGitHub {
     owner = "dracula";
     repo = "plymouth";
-    rev = "main";
+    rev = "37aa09b27ecee4a825b43d2c1d20b502e8f19c96";
     hash = "sha256-7YwkBzkAND9lfH2ewuwna1zUkQStBBx4JHGw3/+svhA=";
   };
 

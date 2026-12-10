@@ -58,12 +58,12 @@
       cursor-cli
       claude-code
       unstable.github-mcp-server
-      jetbrains.goland
-      jetbrains.phpstorm
-      jetbrains.datagrip
+      goland
+      phpstorm
+      datagrip
       jq
       wait4x
-      awscli
+      awscli2
       nodejs_24
 
       # K8S toolset
