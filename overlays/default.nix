@@ -122,6 +122,29 @@
         dbus
       ];
     });
+
+    # Neovim 0.13 renamed nvim.desktop to org.neovim.nvim.desktop.
+    # The 26.11 wrapper still deletes the old name, so wrapping
+    # pkgs.unstable.neovim-unwrapped fails before the substitute step.
+    wrapNeovimUnstable =
+      neovim: config:
+      (prev.wrapNeovimUnstable neovim config).overrideAttrs (old: {
+        postBuild = prev.lib.replaceStrings [
+          ''
+            rm $out/share/applications/nvim.desktop
+            substitute ${neovim}/share/applications/nvim.desktop $out/share/applications/nvim.desktop \
+          ''
+        ] [
+          ''
+            desktopName=nvim.desktop
+            if [ -e ${neovim}/share/applications/org.neovim.nvim.desktop ]; then
+              desktopName=org.neovim.nvim.desktop
+            fi
+            rm -f "$out/share/applications/$desktopName"
+            substitute "${neovim}/share/applications/$desktopName" "$out/share/applications/$desktopName" \
+          ''
+        ] old.postBuild;
+      });
   };
 
   # When applied, the unstable nixpkgs set (declared in the flake inputs) will
