@@ -302,6 +302,13 @@ in
 
   services.cato-client.enable = true;
 
+  # OPSWAT loads its license from /usr/lib/cato/license.cfg. The package
+  # keeps that file under $out/lib/cato, and NixOS has no /usr/lib.
+  systemd.tmpfiles.rules = [
+    "d /usr/lib 0755 root root -"
+    "L+ /usr/lib/cato - - - - ${pkgs.cato-client}/lib/cato"
+  ];
+
   services.udev.packages = with pkgs; [
     vial
     via

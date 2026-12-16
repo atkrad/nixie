@@ -11,13 +11,59 @@
     # example = prev.example.overrideAttrs (oldAttrs: rec {
     # ...
     # });
-    # cato-client = prev.cato-client.overrideAttrs (oldAttrs: {
-    #   version = "5.5.0.2620";
-    #   src = final.fetchurl {
-    #     url = "https://clients.catonetworks.com/linux/5.5.0.2620/cato-client-install.deb";
-    #     sha256 = "sha256-V1BhgLOHP/pGlwvjVFdNslKupjHBVSTDVIRtZ6amwbk=";
-    #   };
-    # });
+
+    # To update cato-client:
+    # 1. Read the version from the redirect:
+    #    curl -sI https://clientdownload.catonetworks.com/public/clients/cato-client-install.deb | grep -i '^location:'
+    # 2. Update version and the URL below.
+    # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.cato-client` to get the new hash.
+    # 6.0 ships a Flutter UI under lib/cato. nixpkgs 5.8 only links zlib,
+    # so the UI libraries need the GTK stack or autoPatchelf fails.
+    cato-client = prev.cato-client.overrideAttrs (oldAttrs: {
+      version = "6.0.1.9678";
+      src = final.fetchurl {
+        url = "https://clients.catonetworks.com/linux/6.0.1.9678/cato-client-install.deb";
+        hash = "sha256-Wv2JTlFzqDtjnbpRzOmwIGaW5IEX6K8kGMDvjUrtxmc=";
+      };
+      buildInputs = oldAttrs.buildInputs ++ (with final; [
+        gtk3
+        atk
+        cairo
+        gdk-pixbuf
+        glib
+        harfbuzz
+        pango
+        fontconfig
+        libepoxy
+        wayland
+      ]);
+      # cato-sdp-ui is shipped setuid. dpkg-deb's tar fails when the
+      # build user cannot set that bit. Drop permissions on extract;
+      # the Nix store strips setuid anyway.
+      unpackPhase = ''
+        runHook preUnpack
+        mkdir source
+        dpkg-deb --fsys-tarfile "$src" | tar -x --no-same-permissions --no-same-owner -C source
+        cd source
+        runHook postUnpack
+      '';
+      # OPSWAT returns -47 (invalid signature) if its libwa*.so files are
+      # rewritten. autoPatchelf still has to patch the Cato binaries, and
+      # DT_RPATH (not RUNPATH) lets those binaries resolve libstdc++ and the
+      # sibling libwa*.so for the unmodified libraries.
+      patchelfFlags = (oldAttrs.patchelfFlags or [ ]) ++ [ "--force-rpath" ];
+      preFixup = ''
+        ${oldAttrs.preFixup or ""}
+        restoreOpswatLibs() {
+          local restore
+          restore=$(mktemp -d)
+          dpkg-deb --fsys-tarfile "$src" | tar -x --no-same-permissions --no-same-owner -C "$restore"
+          cp -a "$restore"/usr/lib/cato/libwa* "$out/lib/cato/"
+          rm -rf "$restore"
+        }
+        postFixupHooks+=(restoreOpswatLibs)
+      '';
+    });
 
     # To update Cursor:
     # 1. Get the latest version and build hash from the update API:
