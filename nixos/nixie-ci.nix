@@ -419,7 +419,10 @@ in
       pkgs.gst_all_1.gst-plugins-ugly
       pkgs.gst_all_1.gst-plugins-base
     ];
-    variables.VK_ICD_FILENAMES = "${pkgs.intel-media-driver}/share/vulkan/icd.d/intel_icd.x86_64.json";
+    # Alder Lake VA-API uses the iHD driver from intel-media-driver.
+    # Vulkan comes from Mesa. Do not set VK_ICD_FILENAMES to intel-media-driver:
+    # that package has no Vulkan ICD, and the override hides Mesa's Intel driver.
+    variables.LIBVA_DRIVER_NAME = "iHD";
   };
 
   # Some programs need SUID wrappers, can be configured further or are
