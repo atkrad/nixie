@@ -72,11 +72,11 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.code-cursor` to get the new hash.
     code-cursor =
       let
-        version = "3.35.2";
+        version = "3.35.11";
         pname = "cursor";
         appImageSrc = final.fetchurl {
-          url = "https://downloads.cursor.com/production/bf57e92d402eec10a6feed2465f869170b46445e/linux/x64/Cursor-${version}-x86_64.AppImage";
-          hash = "sha256-pcpchY4M75wzeRmLwfJw7CrkimhQYnsdeZ5s++q2CGk=";
+          url = "https://downloads.cursor.com/production/5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/x64/Cursor-${version}-x86_64.AppImage";
+          hash = "sha256-zKnn2BIQuyx3zu7au9t8DWJePcneM/tT6bqZhacgB+s=";
         };
       in
       prev.code-cursor.overrideAttrs (oldAttrs: {
@@ -104,10 +104,10 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.cursor-cli` to get the new hash.
     cursor-cli =
       let
-        version = "0-unstable-2026-12-14";
+        version = "0-unstable-2026-12-15";
         src = final.fetchurl {
-          url = "https://downloads.cursor.com/lab/2026.12.14-b001b4d/linux/x64/agent-cli-package.tar.gz";
-          hash = "sha256-BFn4LJhf/TUtgPzc/QvS6y57beQwqZ0Y6DbUuMBYGqA=";
+          url = "https://downloads.cursor.com/lab/2026.12.15-99da7c2/linux/x64/agent-cli-package.tar.gz";
+          hash = "sha256-r2d3DOiOIL2Scaz59y8rc0qoobTS07VXaRNYztHEY0M=";
         };
       in
       prev.cursor-cli.overrideAttrs (_oldAttrs: {
