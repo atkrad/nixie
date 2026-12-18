@@ -69,7 +69,13 @@
         gtk-theme = "Dracula"; # e.g. "Adwaita", "Dracula"
         show-battery-percentage = true;
         color-scheme = "prefer-dark";
+        font-name = "Adwaita Sans 11";
+        document-font-name = "Adwaita Sans 12";
         monospace-font-name = "JetbrainsMono Nerd Font 12";
+        # GTK 4 on Wayland draws grayscale, and this panel is about 162 PPI.
+        # Slight hinting keeps glyph shapes. Full hinting snaps them to the grid.
+        font-antialiasing = "grayscale";
+        font-hinting = "slight";
         locate-pointer = true;
       };
       "org/gnome/settings-daemon/plugins/power" = {
@@ -86,6 +92,11 @@
       };
       "org/gnome/shell/extensions/user-theme" = {
         name = "Dracula"; # e.g. "", "Dracula"
+      };
+      # Blur my Shell defaults to overriding popup colors. That paints the
+      # calendar menu with the GNOME accent and hides the Dracula shell theme.
+      "org/gnome/shell/extensions/blur-my-shell/popup" = {
+        override-background = false;
       };
       "org/gnome/desktop/peripherals/mouse" = {
         natural-scroll = false;
