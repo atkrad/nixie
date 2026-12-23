@@ -12,7 +12,6 @@
     gnomeExtensions.dash-to-dock
     gnomeExtensions.user-themes
     gnomeExtensions.appindicator
-    gnomeExtensions.blur-my-shell
     gnomeExtensions.auto-move-windows
     dracula-icon-theme
     gdm-settings
@@ -93,10 +92,11 @@
       "org/gnome/shell/extensions/user-theme" = {
         name = "Dracula"; # e.g. "", "Dracula"
       };
-      # Blur my Shell defaults to overriding popup colors. That paints the
-      # calendar menu with the GNOME accent and hides the Dracula shell theme.
-      "org/gnome/shell/extensions/blur-my-shell/popup" = {
-        override-background = false;
+      # apply-custom-theme paints the dock #303030 and skips the shell theme.
+      # DEFAULT transparency leaves the Dracula dash background in place.
+      "org/gnome/shell/extensions/dash-to-dock" = {
+        apply-custom-theme = false;
+        transparency-mode = "DEFAULT";
       };
       "org/gnome/desktop/peripherals/mouse" = {
         natural-scroll = false;
@@ -143,7 +143,6 @@
           "appindicatorsupport@rgcjonas.gmail.com"
           "auto-move-windows@gnome-shell-extensions.gcampax.github.com"
           "workspace-indicator@gnome-shell-extensions.gcampax.github.com"
-          "blur-my-shell@aunetx"
         ];
         favorite-apps = [
           "com.mitchellh.ghostty.desktop"
