@@ -25,18 +25,20 @@
         url = "https://clients.catonetworks.com/linux/6.0.1.9678/cato-client-install.deb";
         hash = "sha256-Wv2JTlFzqDtjnbpRzOmwIGaW5IEX6K8kGMDvjUrtxmc=";
       };
-      buildInputs = oldAttrs.buildInputs ++ (with final; [
-        gtk3
-        atk
-        cairo
-        gdk-pixbuf
-        glib
-        harfbuzz
-        pango
-        fontconfig
-        libepoxy
-        wayland
-      ]);
+      buildInputs =
+        oldAttrs.buildInputs
+        ++ (with final; [
+          gtk3
+          atk
+          cairo
+          gdk-pixbuf
+          glib
+          harfbuzz
+          pango
+          fontconfig
+          libepoxy
+          wayland
+        ]);
       # cato-sdp-ui is shipped setuid. dpkg-deb's tar fails when the
       # build user cannot set that bit. Drop permissions on extract;
       # the Nix store strips setuid anyway.
@@ -72,11 +74,11 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.code-cursor` to get the new hash.
     code-cursor =
       let
-        version = "3.35.11";
+        version = "3.36.4";
         pname = "cursor";
         appImageSrc = final.fetchurl {
-          url = "https://downloads.cursor.com/production/5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/x64/Cursor-${version}-x86_64.AppImage";
-          hash = "sha256-zKnn2BIQuyx3zu7au9t8DWJePcneM/tT6bqZhacgB+s=";
+          url = "https://downloads.cursor.com/production/5bc9968f8fd296fb222e9752a5194c9ae05aa76c/linux/x64/Cursor-${version}-x86_64.AppImage";
+          hash = "sha256-zdMbKsaQMf1i9I07PgtzmyN8Ya2bbEgo8qkTakJa2dg=";
         };
       in
       prev.code-cursor.overrideAttrs (oldAttrs: {
@@ -95,24 +97,67 @@
               "resources/app/node_modules/@cursor/ripgrep-linux-x64/bin/rg"
             ]
             oldAttrs.postPatch;
+        # cursor agent otherwise installs and runs ~/.local/bin/cursor-agent.
+        postInstall = (oldAttrs.postInstall or "") + ''
+          for launcher in $out/lib/cursor/bin/cursor $out/lib/cursor/bin/grok-build; do
+            bash ${./patch-cursor-agent-launcher.sh} "$launcher" ${final.grok-build}/bin/cursor-agent
+          done
+        '';
       });
 
-    # To update cursor-cli:
-    # 1. Get the latest build tag:
-    #    curl -fsS https://cursor.com/install | grep -oP 'downloads\.cursor\.com/lab/\K[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[a-f0-9]+'
-    # 2. Update the date-hash in the URL and version below.
-    # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.cursor-cli` to get the new hash.
-    cursor-cli =
+    # To update grok-build, the unified CLI:
+    # 1. Read the version:
+    #    curl -fsSL https://x.ai/cli/unified/latest
+    # 2. Update `version` below. The artifact is
+    #    https://x.ai/cli/unified/agent-host-<version>-linux-x86_64
+    # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.grok-build` to get the new hash.
+    grok-build =
       let
-        version = "0-unstable-2026-12-15";
+        version = "2.0.25";
         src = final.fetchurl {
-          url = "https://downloads.cursor.com/lab/2026.12.15-99da7c2/linux/x64/agent-cli-package.tar.gz";
-          hash = "sha256-r2d3DOiOIL2Scaz59y8rc0qoobTS07VXaRNYztHEY0M=";
+          url = "https://x.ai/cli/unified/agent-host-${version}-linux-x86_64";
+          hash = "sha256-vqtVh02ADQwSlG80nyUI6Dxkz0dzwD83dhHa/PMOb28=";
         };
       in
-      prev.cursor-cli.overrideAttrs (_oldAttrs: {
+      final.stdenvNoCC.mkDerivation {
+        pname = "grok-build";
         inherit version src;
-      });
+
+        dontUnpack = true;
+        dontBuild = true;
+        dontStrip = true;
+
+        nativeBuildInputs = [
+          final.makeWrapper
+          final.installShellFiles
+        ];
+
+        installPhase = ''
+          runHook preInstall
+
+          install -Dm755 "$src" "$out/libexec/grok-build/grok"
+          makeWrapper "$out/libexec/grok-build/grok" "$out/bin/grok" \
+            --set GROK_DISABLE_AUTOUPDATER 1
+          ln -s grok "$out/bin/agent"
+          ln -s grok "$out/bin/cursor-agent"
+
+          installShellCompletion --cmd grok \
+            --bash <("$out/bin/grok" completions bash) \
+            --fish <("$out/bin/grok" completions fish) \
+            --zsh <("$out/bin/grok" completions zsh)
+
+          runHook postInstall
+        '';
+
+        meta = {
+          description = "Grok Build unified CLI";
+          homepage = "https://grok.com/product/build";
+          license = final.lib.licenses.unfree;
+          platforms = [ "x86_64-linux" ];
+          mainProgram = "grok";
+          sourceProvenance = [ final.lib.sourceTypes.binaryNativeCode ];
+        };
+      };
 
     # GNOME 51 needs GPaste 51. nixpkgs still packages 45.5, and its schema
     # patch targets the old settings file.
@@ -175,21 +220,25 @@
     wrapNeovimUnstable =
       neovim: config:
       (prev.wrapNeovimUnstable neovim config).overrideAttrs (old: {
-        postBuild = prev.lib.replaceStrings [
-          ''
-            rm $out/share/applications/nvim.desktop
-            substitute ${neovim}/share/applications/nvim.desktop $out/share/applications/nvim.desktop \
-          ''
-        ] [
-          ''
-            desktopName=nvim.desktop
-            if [ -e ${neovim}/share/applications/org.neovim.nvim.desktop ]; then
-              desktopName=org.neovim.nvim.desktop
-            fi
-            rm -f "$out/share/applications/$desktopName"
-            substitute "${neovim}/share/applications/$desktopName" "$out/share/applications/$desktopName" \
-          ''
-        ] old.postBuild;
+        postBuild =
+          prev.lib.replaceStrings
+            [
+              ''
+                rm $out/share/applications/nvim.desktop
+                substitute ${neovim}/share/applications/nvim.desktop $out/share/applications/nvim.desktop \
+              ''
+            ]
+            [
+              ''
+                desktopName=nvim.desktop
+                if [ -e ${neovim}/share/applications/org.neovim.nvim.desktop ]; then
+                  desktopName=org.neovim.nvim.desktop
+                fi
+                rm -f "$out/share/applications/$desktopName"
+                substitute "${neovim}/share/applications/$desktopName" "$out/share/applications/$desktopName" \
+              ''
+            ]
+            old.postBuild;
       });
   };
 

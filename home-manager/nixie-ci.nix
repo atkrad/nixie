@@ -33,6 +33,7 @@
     ./modules/pay-respects
     ./modules/atuin
     ./modules/ghostty
+    ./modules/grok
     ./modules/delta
     ./modules/gc
   ];
@@ -58,7 +59,6 @@
       # Development
       gcc
       code-cursor
-      cursor-cli
       claude-code
       unstable.github-mcp-server
       goland
