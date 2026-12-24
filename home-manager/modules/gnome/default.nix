@@ -27,7 +27,7 @@
     };
     iconTheme = {
       name = "Dracula";
-      package = pkgs.unstable.dracula-icon-theme;
+      package = pkgs.dracula-icon-theme;
     };
     cursorTheme = {
       name = "Dracula-cursors";

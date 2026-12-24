@@ -240,7 +240,7 @@ in
     enable = true;
     extraPackages = [
       pkgs.dracula-theme
-      pkgs.unstable.dracula-icon-theme
+      pkgs.dracula-icon-theme
     ];
   };
 

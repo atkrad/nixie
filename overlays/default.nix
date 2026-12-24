@@ -214,6 +214,22 @@
       ];
     });
 
+    # To update dracula-icon-theme:
+    # 1. Read HEAD from https://github.com/m4thewz/dracula-icons
+    # 2. Prefetch with:
+    #    nix flake prefetch --json github:m4thewz/dracula-icons/<rev>
+    # nixpkgs and nixpkgs-unstable still pin 2024-05-26. pkgs.unstable
+    # does not get this overlay, so GNOME and GDM use pkgs.dracula-icon-theme.
+    dracula-icon-theme = prev.dracula-icon-theme.overrideAttrs (_: {
+      version = "0-unstable-2025-08-02";
+      src = final.fetchFromGitHub {
+        owner = "m4thewz";
+        repo = "dracula-icons";
+        rev = "de2a8edd94608ba0ac4dcf5a187af0ffaa511ebc";
+        hash = "sha256-JUjC6oalD7teSzzdMqLTXn7eJTZQbPP/oDeLBC7bG6E=";
+      };
+    });
+
     # Neovim 0.13 renamed nvim.desktop to org.neovim.nvim.desktop.
     # The 26.11 wrapper still deletes the old name, so wrapping
     # pkgs.unstable.neovim-unwrapped fails before the substitute step.
