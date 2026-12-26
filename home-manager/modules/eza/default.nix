@@ -11,10 +11,299 @@
     icons = "auto";
     colors = "auto";
     git = true;
+
+    # Dracula theme: https://github.com/eza-community/eza-themes/blob/main/themes/dracula.yml
+    # Upstream size.major is missing the leading #, which eza does not treat as a hex color.
+    theme = {
+      colourful = true;
+
+      filekinds = {
+        normal = {
+          foreground = "#F8F8F2";
+        };
+        directory = {
+          foreground = "#8BE9FD";
+        };
+        symlink = {
+          foreground = "#BD93F9";
+        };
+        pipe = {
+          foreground = "#6272A4";
+        };
+        block_device = {
+          foreground = "#FF5555";
+        };
+        char_device = {
+          foreground = "#FF5555";
+        };
+        socket = {
+          foreground = "#44475A";
+        };
+        special = {
+          foreground = "#FF79C6";
+        };
+        executable = {
+          foreground = "#50FA7B";
+        };
+        mount_point = {
+          foreground = "#FFB86C";
+        };
+      };
+
+      perms = {
+        user_read = {
+          foreground = "#F8F8F2";
+        };
+        user_write = {
+          foreground = "#FFB86C";
+        };
+        user_execute_file = {
+          foreground = "#50FA7B";
+        };
+        user_execute_other = {
+          foreground = "#50FA7B";
+        };
+        group_read = {
+          foreground = "#F8F8F2";
+        };
+        group_write = {
+          foreground = "#FFB86C";
+        };
+        group_execute = {
+          foreground = "#50FA7B";
+        };
+        other_read = {
+          foreground = "#F8F8F2";
+        };
+        other_write = {
+          foreground = "#FFB86C";
+        };
+        other_execute = {
+          foreground = "#50FA7B";
+        };
+        special_user_file = {
+          foreground = "#FF79C6";
+        };
+        special_other = {
+          foreground = "#6272A4";
+        };
+        attribute = {
+          foreground = "#F8F8F2";
+        };
+      };
+
+      size = {
+        major = {
+          foreground = "#F1FA8C";
+        };
+        minor = {
+          foreground = "#BD93F9";
+        };
+        number_byte = {
+          foreground = "#F8F8F2";
+        };
+        number_kilo = {
+          foreground = "#F8F8F2";
+        };
+        number_mega = {
+          foreground = "#8BE9FD";
+        };
+        number_giga = {
+          foreground = "#FF79C6";
+        };
+        number_huge = {
+          foreground = "#FF79C6";
+        };
+        unit_byte = {
+          foreground = "#F8F8F2";
+        };
+        unit_kilo = {
+          foreground = "#8BE9FD";
+        };
+        unit_mega = {
+          foreground = "#FF79C6";
+        };
+        unit_giga = {
+          foreground = "#FF79C6";
+        };
+        unit_huge = {
+          foreground = "#FFB86C";
+        };
+      };
+
+      users = {
+        user_you = {
+          foreground = "#F8F8F2";
+        };
+        user_root = {
+          foreground = "#FF5555";
+        };
+        user_other = {
+          foreground = "#FF79C6";
+        };
+        group_yours = {
+          foreground = "#F8F8F2";
+        };
+        group_other = {
+          foreground = "#6272A4";
+        };
+        group_root = {
+          foreground = "#FF5555";
+        };
+      };
+
+      links = {
+        normal = {
+          foreground = "#BD93F9";
+        };
+        multi_link_file = {
+          foreground = "#FFB86C";
+        };
+      };
+
+      git = {
+        new = {
+          foreground = "#50FA7B";
+        };
+        modified = {
+          foreground = "#FFB86C";
+        };
+        deleted = {
+          foreground = "#FF5555";
+        };
+        renamed = {
+          foreground = "#8BE9FD";
+        };
+        typechange = {
+          foreground = "#FF79C6";
+        };
+        ignored = {
+          foreground = "#6272A4";
+        };
+        conflicted = {
+          foreground = "#FF5555";
+        };
+      };
+
+      git_repo = {
+        branch_main = {
+          foreground = "#F8F8F2";
+        };
+        branch_other = {
+          foreground = "#FF79C6";
+        };
+        git_clean = {
+          foreground = "#50FA7B";
+        };
+        git_dirty = {
+          foreground = "#FF5555";
+        };
+      };
+
+      # eza reads SELinux styles from security_context.selinux. The community
+      # theme file puts those keys one level too high, so eza ignores them.
+      security_context = {
+        selinux = {
+          colon = {
+            foreground = "#6272A4";
+          };
+          user = {
+            foreground = "#F8F8F2";
+          };
+          role = {
+            foreground = "#FF79C6";
+          };
+          typ = {
+            foreground = "#6272A4";
+          };
+          range = {
+            foreground = "#FF79C6";
+          };
+        };
+      };
+
+      file_type = {
+        image = {
+          foreground = "#FFB86C";
+        };
+        video = {
+          foreground = "#FF5555";
+        };
+        music = {
+          foreground = "#50FA7B";
+        };
+        lossless = {
+          foreground = "#50FA7B";
+        };
+        crypto = {
+          foreground = "#6272A4";
+        };
+        document = {
+          foreground = "#F8F8F2";
+        };
+        compressed = {
+          foreground = "#FF79C6";
+        };
+        temp = {
+          foreground = "#FF5555";
+        };
+        compiled = {
+          foreground = "#8BE9FD";
+        };
+        build = {
+          foreground = "#6272A4";
+        };
+        source = {
+          foreground = "#8BE9FD";
+        };
+      };
+
+      punctuation = {
+        foreground = "#6272A4";
+      };
+      date = {
+        foreground = "#FFB86C";
+      };
+      inode = {
+        foreground = "#F8F8F2";
+      };
+      blocks = {
+        foreground = "#F8F8F2";
+      };
+      header = {
+        foreground = "#F8F8F2";
+      };
+      octal = {
+        foreground = "#50FA7B";
+      };
+      flags = {
+        foreground = "#FF79C6";
+      };
+      symlink_path = {
+        foreground = "#BD93F9";
+      };
+      control_char = {
+        foreground = "#8BE9FD";
+      };
+      broken_symlink = {
+        foreground = "#FF5555";
+      };
+      broken_path_overlay = {
+        foreground = "#6272A4";
+      };
+    };
   };
 
-  # Dracula theme for eza: https://github.com/dracula/eza
-  home.sessionVariables = {
-    EZA_COLORS = "uu=36:uR=31:un=35:gu=37:da=2;34:ur=34:uw=95:ux=36:ue=36:gr=34:gw=35:gx=36:tr=34:tw=35:tx=36:xx=95:";
-  };
+  # eza applies LS_COLORS and EZA_COLORS on top of theme.yml. dircolors in
+  # /etc/zshrc and /etc/bashrc sets LS_COLORS, and an old session can still
+  # export the previous EZA_COLORS theme. Unset both so the theme file wins.
+  programs.zsh.initContent = ''
+    unset LS_COLORS
+    unset EZA_COLORS
+  '';
+
+  programs.bash.initExtra = ''
+    unset LS_COLORS
+    unset EZA_COLORS
+  '';
 }
