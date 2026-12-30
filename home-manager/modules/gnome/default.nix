@@ -7,7 +7,7 @@
 }:
 {
   home.packages = with pkgs; [
-    #gnomeExtensions.persian-calendar
+    gnomeExtensions.persian-calendar
     gnomeExtensions.tiling-shell
     gnomeExtensions.dash-to-dock
     gnomeExtensions.user-themes
@@ -135,7 +135,7 @@
       "org/gnome/shell" = {
         disable-user-extensions = false;
         enabled-extensions = [
-          #"PersianCalendar@oxygenws.com"
+          "PersianCalendar@oxygenws.com"
           "user-theme@gnome-shell-extensions.gcampax.github.com"
           "tilingshell@ferrarodomenico.com"
           "dash-to-dock@micxgx.gmail.com"
