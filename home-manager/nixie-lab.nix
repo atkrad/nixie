@@ -1,6 +1,5 @@
 {
   inputs,
-  outputs,
   lib,
   config,
   pkgs,
@@ -10,7 +9,7 @@
   # You can import other home-manager modules here
   imports = [
     # If you want to use modules your own flake exports (from modules/home-manager):
-    # outputs.homeManagerModules.example
+    # inputs.self.homeManagerModules.example
 
     # If you want to use home-manager modules from other flakes (such as nix-colors):
     # inputs.nix-colors.homeManagerModule
@@ -54,7 +53,7 @@
       # Development
       gcc
       jq
-      unstable.wait4x
+      unstablePkgs.wait4x
 
       # K8S toolset
       bitwarden-cli
@@ -63,9 +62,6 @@
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
-
-  # Nicely reload system units when changing configs
-  systemd.user.startServices = "sd-switch";
 
   # This value determines the Home Manager release that your
   # configuration is compatible with. This helps avoid breakage

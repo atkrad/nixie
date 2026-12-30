@@ -9,7 +9,7 @@
   programs.atuin = {
     flags = [ "--disable-up-arrow" ];
     enable = true;
-    package = pkgs.unstable.atuin;
+    package = pkgs.unstablePkgs.atuin;
     settings = {
       inline_height = 25;
       show_help = false;

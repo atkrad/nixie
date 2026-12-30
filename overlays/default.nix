@@ -74,11 +74,11 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.code-cursor` to get the new hash.
     code-cursor =
       let
-        version = "3.36.4";
+        version = "3.37.7";
         pname = "cursor";
         appImageSrc = final.fetchurl {
-          url = "https://downloads.cursor.com/production/5bc9968f8fd296fb222e9752a5194c9ae05aa76c/linux/x64/Cursor-${version}-x86_64.AppImage";
-          hash = "sha256-zdMbKsaQMf1i9I07PgtzmyN8Ya2bbEgo8qkTakJa2dg=";
+          url = "https://downloads.cursor.com/production/be9b735cfbfa6dbd3e7a13d4dc8ec8b7f98e3d6e/linux/x64/Cursor-${version}-x86_64.AppImage";
+          hash = "sha256-6aP/SAuHk4y3Q+2f3qtlpCnWS12v9mYMNSXtTS87WeA=";
         };
       in
       prev.code-cursor.overrideAttrs (oldAttrs: {
@@ -113,10 +113,10 @@
     # 3. Set hash to "" and run `nix build .#nixosConfigurations.nixie-ci.pkgs.grok-build` to get the new hash.
     grok-build =
       let
-        version = "2.0.25";
+        version = "2.0.31";
         src = final.fetchurl {
           url = "https://x.ai/cli/unified/agent-host-${version}-linux-x86_64";
-          hash = "sha256-vqtVh02ADQwSlG80nyUI6Dxkz0dzwD83dhHa/PMOb28=";
+          hash = "sha256-CW3MJsYlx0XcBFdhtcowJcLJW5VPBJrx3ktK9uxih/w=";
         };
       in
       final.stdenvNoCC.mkDerivation {
@@ -218,7 +218,7 @@
     # 1. Read HEAD from https://github.com/m4thewz/dracula-icons
     # 2. Prefetch with:
     #    nix flake prefetch --json github:m4thewz/dracula-icons/<rev>
-    # nixpkgs and nixpkgs-unstable still pin 2024-05-26. pkgs.unstable
+    # nixpkgs and nixpkgs-unstable still pin 2024-05-26. pkgs.unstablePkgs
     # does not get this overlay, so GNOME and GDM use pkgs.dracula-icon-theme.
     dracula-icon-theme = prev.dracula-icon-theme.overrideAttrs (_: {
       version = "0-unstable-2025-08-02";
@@ -232,7 +232,7 @@
 
     # Neovim 0.13 renamed nvim.desktop to org.neovim.nvim.desktop.
     # The 26.11 wrapper still deletes the old name, so wrapping
-    # pkgs.unstable.neovim-unwrapped fails before the substitute step.
+    # pkgs.unstablePkgs.neovim-unwrapped fails before the substitute step.
     wrapNeovimUnstable =
       neovim: config:
       (prev.wrapNeovimUnstable neovim config).overrideAttrs (old: {
@@ -259,9 +259,9 @@
   };
 
   # When applied, the unstable nixpkgs set (declared in the flake inputs) will
-  # be accessible through 'pkgs.unstable'
+  # be accessible through 'pkgs.unstablePkgs'
   unstable-packages = final: _prev: {
-    unstable = import inputs.nixpkgs-unstable {
+    unstablePkgs = import inputs.nixpkgs-unstable {
       system = final.stdenv.hostPlatform.system;
       config.allowUnfree = true;
     };

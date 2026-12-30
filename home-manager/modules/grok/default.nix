@@ -1,6 +1,5 @@
 {
   inputs,
-  outputs,
   lib,
   config,
   pkgs,
@@ -8,7 +7,7 @@
 }:
 {
   imports = [
-    outputs.homeManagerModules.grok-build
+    inputs.self.homeManagerModules.grok-build
   ];
 
   programs.grok-build = {

@@ -68,7 +68,6 @@
       ...
     }@inputs:
     let
-      inherit (self) outputs;
       # Supported systems for your flake packages, shell, etc.
       systems = [
         "aarch64-linux"
@@ -115,7 +114,7 @@
       # Available through 'nixos-rebuild switch --flake .#nixie-ci' or 'nixos-rebuild switch --flake .#nixie-lab'
       nixosConfigurations = {
         nixie-ci = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs outputs; }; # Pass flake inputs and outputs to the config
+          specialArgs = { inherit inputs; };
           modules = [
             # My main nixos configuration file
             ./nixos/nixie-ci.nix
@@ -123,7 +122,7 @@
           ];
         };
         nixie-lab = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs outputs; }; # Pass flake inputs and outputs to the config
+          specialArgs = { inherit inputs; };
           modules = [
             # My lab nixos configuration file
             ./nixos/nixie-lab.nix
@@ -137,14 +136,14 @@
       homeConfigurations = {
         "nixie-ci" = home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.x86_64-linux; # Home Manager requires 'pkgs' instance
-          extraSpecialArgs = { inherit inputs outputs; };
+          extraSpecialArgs = { inherit inputs; };
           modules = [
             ./home-manager/nixie-ci.nix
           ];
         };
         "nixie-lab" = home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.x86_64-linux; # Home Manager requires 'pkgs' instance
-          extraSpecialArgs = { inherit inputs outputs; };
+          extraSpecialArgs = { inherit inputs; };
           modules = [
             ./home-manager/nixie-lab.nix
           ];

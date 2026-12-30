@@ -381,6 +381,8 @@ Avoid committing sensitive information (e.g., API keys, passwords). Instead, use
 
 ## Acknowledgements
 
+Thank you to [Misterio77](https://github.com/Misterio77) for [nix-starter-configs](https://github.com/Misterio77/nix-starter-configs). Nixie uses the standard template from that project as its starting layout.
+
 This repository is inspired by the work and ideas of numerous NixOS community members. Special thanks to the maintainers of **NixOS**, **Home Manager**, and related projects for their invaluable contributions.
 
 For more details, see the [NixOS Wiki](https://nixos.wiki/) and [Home Manager Manual](https://nix-community.github.io/home-manager/).

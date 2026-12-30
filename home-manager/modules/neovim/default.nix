@@ -37,10 +37,10 @@ in
     viAlias = true;
     vimAlias = true;
     vimdiffAlias = true;
-    package = pkgs.unstable.neovim-unwrapped;
+    package = pkgs.unstablePkgs.neovim-unwrapped;
     withRuby = false;
     withPython3 = false;
-    plugins = with pkgs.unstable.vimPlugins; [
+    plugins = with pkgs.unstablePkgs.vimPlugins; [
       {
         plugin = render-markdown-nvim;
         type = "lua";

@@ -60,7 +60,7 @@
       gcc
       code-cursor
       claude-code
-      unstable.github-mcp-server
+      unstablePkgs.github-mcp-server
       goland
       phpstorm
       datagrip
@@ -72,7 +72,7 @@
       # K8S toolset
       kubectx
       kubectl
-      unstable.kubernetes-helm
+      unstablePkgs.kubernetes-helm
 
       bitwarden-cli
       showtime
@@ -81,9 +81,6 @@
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
-
-  # Nicely reload system units when changing configs
-  systemd.user.startServices = "sd-switch";
 
   # This value determines the Home Manager release that your
   # configuration is compatible with. This helps avoid breakage

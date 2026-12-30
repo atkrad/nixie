@@ -8,7 +8,7 @@
 {
   programs.ghostty = {
     enable = true;
-    package = pkgs.unstable.ghostty;
+    package = pkgs.unstablePkgs.ghostty;
     settings = {
       theme = "Dracula";
       font-size = 12;
